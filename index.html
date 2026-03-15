@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考神同行 - 專屬複習排程與倒數</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .checkbox-custom:checked + div {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+        .checkbox-custom:checked + div svg {
+            display: block;
+        }
+        /* 新增 Toast 動畫 */
+        .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+        .toast-leave { animation: fadeOut 0.3s ease-in forwards; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        
+        /* 新增建築彈出動畫 */
+        .pop-up { animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0); transform-origin: bottom center; }
+        @keyframes popUp { to { opacity: 1; transform: scale(1); } }
+
+        /* 主題：RPG 冒險 */
+        body.theme-rpg { background-color: #0f172a; }
+        .theme-rpg .bg-indigo-600 { background-color: #b45309 !important; }
+        .theme-rpg .hover\:bg-indigo-700:hover { background-color: #92400e !important; }
+        .theme-rpg .bg-indigo-500 { background-color: #d97706 !important; }
+        .theme-rpg .hover\:bg-indigo-400:hover { background-color: #fbbf24 !important; }
+        .theme-rpg .text-indigo-600 { color: #d97706 !important; }
+        .theme-rpg .text-indigo-700 { color: #f59e0b !important; }
+        .theme-rpg .text-indigo-500 { color: #fbbf24 !important; }
+        .theme-rpg .bg-indigo-50 { background-color: #1e293b !important; border-color: #334155 !important; }
+        .theme-rpg .border-indigo-300 { border-color: #b45309 !important; }
+        .theme-rpg .bg-white { background-color: #1e293b !important; color: #f8fafc !important; border: 2px solid #334155; }
+        .theme-rpg .text-gray-800, .theme-rpg .text-gray-700 { color: #f1f5f9 !important; }
+        .theme-rpg .text-gray-500, .theme-rpg .text-gray-600 { color: #94a3b8 !important; }
+        .theme-rpg .bg-gray-50, .theme-rpg .bg-gray-100, .theme-rpg .bg-gray-200 { background-color: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+        .theme-rpg .border-gray-300, .theme-rpg .border-gray-200, .theme-rpg .border-gray-100 { border-color: #334155 !important; }
+        .theme-rpg input, .theme-rpg select { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+        .theme-rpg .checkbox-custom:checked + div { background-color: #b45309 !important; border-color: #b45309 !important; }
+
+        /* 主題：可愛精靈 */
+        body.theme-elf { background-color: #fdf2f8; }
+        .theme-elf .bg-indigo-600 { background-color: #ec4899 !important; }
+        .theme-elf .hover\:bg-indigo-700:hover { background-color: #db2777 !important; }
+        .theme-elf .bg-indigo-500 { background-color: #f472b6 !important; }
+        .theme-elf .hover\:bg-indigo-400:hover { background-color: #fbcfe8 !important; }
+        .theme-elf .text-indigo-600 { color: #db2777 !important; }
+        .theme-elf .text-indigo-700 { color: #be185d !important; }
+        .theme-elf .text-indigo-500 { color: #f472b6 !important; }
+        .theme-elf .bg-indigo-50 { background-color: #fce7f3 !important; }
+        .theme-elf .border-indigo-300 { border-color: #f472b6 !important; }
+        .theme-elf .bg-white { background-color: #ffffff !important; border-radius: 1.5rem !important; border: 2px dashed #fbcfe8; }
+        .theme-elf .bg-gray-50 { background-color: #fff1f2 !important; border-color: #ffe4e6 !important; }
+        .theme-elf .checkbox-custom:checked + div { background-color: #ec4899 !important; border-color: #ec4899 !important; border-radius: 50% !important; }
+        .theme-elf .checkbox-custom + div { border-radius: 50% !important; }
+
+        /* 主題：城市建造 */
+        body.theme-city { background-color: #f1f5f9; }
+        .theme-city .bg-indigo-600 { background-color: #334155 !important; }
+        .theme-city .hover\:bg-indigo-700:hover { background-color: #1e293b !important; }
+        .theme-city .bg-indigo-500 { background-color: #eab308 !important; color: #1e293b !important; font-weight: bold; }
+        .theme-city .hover\:bg-indigo-400:hover { background-color: #ca8a04 !important; }
+        .theme-city .text-indigo-600 { color: #eab308 !important; }
+        .theme-city .text-indigo-700 { color: #334155 !important; }
+        .theme-city .text-indigo-500 { color: #eab308 !important; }
+        .theme-city .bg-indigo-50 { background-color: #fefce8 !important; border-color: #fef08a !important; }
+        .theme-city .border-indigo-300 { border-color: #eab308 !important; }
+        .theme-city .bg-white { background-color: #ffffff !important; border-radius: 0.5rem !important; border: 2px solid #cbd5e1; box-shadow: 4px 4px 0px #cbd5e1; }
+        .theme-city .bg-gray-50 { background-color: #f8fafc !important; }
+        .theme-city .checkbox-custom:checked + div { background-color: #eab308 !important; border-color: #eab308 !important; }
+        .theme-city .checkbox-custom:checked + div svg { color: #1e293b !important; }
+        
+        /* 新增：景觀通用與背景特效 */
+        .landscape-sky { transition: background-color 0.8s ease; }
+        .landscape-ground { transition: background-color 0.8s ease; height: 1rem; width: 100%; z-index: 0; }
+        .ls-celestial { position: absolute; border-radius: 50%; transition: all 0.8s ease; }
+        
+        /* 城市景觀背景 */
+        .theme-city .landscape-sky { background-color: #e0f2fe; }
+        .theme-city .landscape-ground { background-color: #64748b; }
+        .theme-city .ls-celestial { top: 1rem; right: 2rem; width: 3rem; height: 3rem; background-color: #fde047; box-shadow: 0 0 20px rgba(253,224,71,0.8); }
+
+        /* RPG 景觀背景 */
+        .theme-rpg .landscape-sky { background-color: #1e293b; }
+        .theme-rpg .landscape-ground { background-color: #064e3b; }
+        .theme-rpg .ls-celestial { top: 2rem; left: 3rem; width: 2.5rem; height: 2.5rem; background-color: #f8fafc; box-shadow: 0 0 20px rgba(248,250,252,0.5); }
+
+        /* 精靈景觀背景 */
+        .theme-elf .landscape-sky { background-color: #fce7f3; }
+        .theme-elf .landscape-ground { background-color: #86efac; }
+        .theme-elf .ls-celestial { top: 1rem; right: 3rem; width: 4rem; height: 4rem; background-color: #fbcfe8; box-shadow: 0 0 30px rgba(251,207,232,0.8); }
+
+        /* 點陣圖裝飾特效 */
+        @keyframes floatDecor {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .deco-item {
+            position: fixed;
+            animation: floatDecor 5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+            transition: opacity 0.5s;
+        }
+        .theme-rpg .deco-item { opacity: 0.6; }
+        .delay-1 { animation-delay: 0s; }
+        .delay-2 { animation-delay: 1.2s; }
+        .delay-3 { animation-delay: 2.5s; }
+        .delay-4 { animation-delay: 3.7s; }
+        .theme-standard #pixelDecorations { display: none; }
+        
+        /* 隱藏非當前主題的裝飾 */
+        .theme-rpg .deco-elf, .theme-rpg .deco-city { display: none; }
+        .theme-elf .deco-rpg, .theme-elf .deco-city { display: none; }
+        .theme-city .deco-rpg, .theme-city .deco-elf { display: none; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- 點陣圖裝飾層 -->
+    <div id="pixelDecorations"></div>
+
+    <!-- 頂部導航 -->
+    <header class="bg-indigo-600 text-white shadow-md relative z-10">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex flex-col">
+                <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <i id="headerIcon" class="fa-solid fa-graduation-cap"></i> <span id="headerTitleText">考神同行</span>
+                </h1>
+                <!-- 專屬副標題與 FB 連結 -->
+                <a href="https://www.facebook.com/profile.php?id=61584059466555" target="_blank" class="text-[10px] md:text-xs text-indigo-200 hover:text-white transition mt-1 flex items-center gap-1 w-fit">
+                    <i class="fa-solid fa-house-user"></i> 下班後的某宅羊
+                </a>
+            </div>
+            <!-- (已徹底移除重新設定按鈕) -->
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow w-full max-w-4xl mx-auto p-4 flex flex-col items-center relative z-10">
+        
+        <!-- 視圖 1: 設定階段 (Setup View) -->
+        <div id="viewSetup" class="w-full bg-white rounded-xl shadow-lg p-4 md:p-8 fade-in hidden">
+            
+            <!-- 新增：手機端桌面安裝提示 -->
+            <div class="md:hidden mb-5 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs px-3 py-2.5 rounded-lg flex items-start gap-2 shadow-sm">
+                <i class="fa-solid fa-mobile-screen-button mt-0.5 text-indigo-500"></i>
+                <p><strong>手機版專屬秘訣：</strong>點擊瀏覽器底部的「分享」或選單，選擇「<strong>加入主畫面 / 桌面</strong>」，就能像一般 APP 一樣在手機桌面快速開啟喔！🐏</p>
+            </div>
+
+            <h2 class="text-xl font-bold mb-6 text-indigo-700 border-b pb-2">第一步：建立考試與科目範圍</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">考試名稱</label>
+                    <input type="text" id="inputExamName" placeholder="例如：期末考、學測" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">考試日期</label>
+                    <input type="date" id="inputExamDate" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">主題風格</label>
+                    <select id="inputTheme" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="standard">標準極簡</option>
+                        <option value="rpg">RPG 冒險 (化身勇者破關)</option>
+                        <option value="elf">可愛精靈 (孵化與培育)</option>
+                        <option value="city">城市建造 (模擬經營與發展)</option>
+                    </select>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-medium text-gray-800 mb-2 mt-4 border-b pb-2">進階排程設定</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">預留總複習天數</label>
+                    <input type="number" id="inputReviewDays" value="3" min="0" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <p class="text-xs text-gray-500 mt-1">考前幾天不排新進度，專心總複習</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">每日最多複習科數</label>
+                    <input type="number" id="inputMaxSub" value="2" min="1" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <p class="text-xs text-gray-500 mt-1">避免單日科目過多分散注意力</p>
+                </div>
+            </div>
+
+            <div class="mb-4 flex justify-between items-end border-b pb-2 mt-6">
+                <h3 class="text-lg font-medium text-gray-800">考試科目與範圍</h3>
+                <button onclick="addSubjectRow()" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> 新增科目
+                </button>
+            </div>
+
+            <div id="subjectsContainer" class="space-y-3 mb-8">
+                <!-- 動態產生的科目列將放在這裡 -->
+            </div>
+
+            <button onclick="generateSchedule()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-md">
+                自動產生複習排程 <i class="fa-solid fa-wand-magic-sparkles ml-1"></i>
+            </button>
+            
+            <!-- 新增：歷次考試回顧區塊 -->
+            <div id="historySection" class="mt-8 pt-6 border-t border-gray-200 hidden">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-yellow-500"></i> 歷次考試回顧
+                </h3>
+                <div id="historyContainer" class="space-y-3 max-h-64 overflow-y-auto pr-2">
+                    <!-- 動態產生的歷史紀錄 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 視圖 2: 排程編輯與確認 (Edit View) -->
+        <div id="viewEdit" class="w-full bg-white rounded-xl shadow-lg p-4 md:p-8 fade-in hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b pb-2 gap-4">
+                <h2 class="text-xl font-bold text-indigo-700">第二步：確認與微調排程</h2>
+                <div class="bg-yellow-100 text-yellow-800 text-sm px-3 py-1 rounded-full flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i> 您可以手動修改每天的文字，確認後將開始倒數
+                </div>
+            </div>
+
+            <div id="scheduleEditContainer" class="space-y-6 mb-8 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- 動態產生的排程編輯區 -->
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="backToSetup()" class="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-4 rounded-lg transition">
+                    返回修改
+                </button>
+                <button onclick="startCountdown()" class="w-2/3 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-md">
+                    確認無誤，開始倒數！ <i class="fa-solid fa-rocket ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 視圖 3: 執行儀表板 (Dashboard View) -->
+        <div id="viewDashboard" class="w-full fade-in hidden space-y-4 md:space-y-6">
+            
+            <!-- 提醒通知區塊 (修改為溫暖語氣) -->
+            <div id="reminderAlert" class="hidden bg-orange-50 border-l-4 border-orange-400 text-orange-700 p-4 rounded shadow-sm relative">
+                <div class="flex items-start">
+                    <i class="fa-solid fa-heart text-xl mr-3 mt-0.5 text-orange-400"></i>
+                    <div>
+                        <h3 class="font-bold">溫柔小提醒</h3>
+                        <p class="text-sm" id="reminderText">親愛的，之前有幾項小任務還沒完成喔！別給自己太大壓力，找個時間慢慢補上就好～🌻</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gray-200">
+                    <div id="progressBar" class="h-full bg-indigo-500 transition-all duration-1000" style="width: 0%"></div>
+                </div>
+                <h2 id="dashExamName" class="text-2xl font-bold text-gray-800 mb-2 mt-2">考試名稱</h2>
+                <p id="dashExamDate" class="text-gray-500 mb-6">YYYY-MM-DD</p>
+                
+                <div class="flex items-end justify-center gap-2 mb-4">
+                    <span class="text-6xl md:text-8xl font-black text-indigo-600 leading-none tracking-tighter" id="dashCountdownDays">0</span>
+                    <span class="text-xl md:text-2xl text-gray-600 font-bold pb-2">天</span>
+                </div>
+                <p id="dashMotivation" class="text-indigo-600 font-medium mb-4"></p>
+                
+                <!-- 階段里程碑進度軸 -->
+                <div id="thematicProgressContainer" class="w-full mt-4 pt-6 pb-4 border-t border-gray-100 hidden">
+                    <!-- 動態產生的里程碑軌道 -->
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6 border-b pb-2">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <i id="taskIcon" class="fa-solid fa-calendar-check text-indigo-500"></i> <span id="taskTitleText">今日任務</span> (<span id="todayDateText"></span>)
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="changeDay(-1)" class="p-2 text-gray-500 hover:text-indigo-600 transition"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="changeDay(1)" class="p-2 text-gray-500 hover:text-indigo-600 transition"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div id="dailyTasksContainer" class="space-y-3">
+                    <!-- 今日任務列表 -->
+                </div>
+                
+                <div id="noTaskMessage" class="hidden text-center py-8 text-gray-500">
+                    <i class="fa-solid fa-mug-hot text-3xl mb-2 text-gray-300"></i>
+                    <p>這天沒有安排進度，好好休息一下吧！</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                 <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-indigo-500"></i> 各科完成率
+                </h3>
+                <div id="statsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 統計數據 -->
+                </div>
+                
+                <!-- 行事曆按鈕 -->
+                <button onclick="renderCalendar()" class="w-full mt-6 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-bold py-3 rounded-lg transition flex justify-center items-center gap-2">
+                    <i id="calBtnIcon" class="fa-regular fa-calendar-days"></i> <span id="calBtnText">查看完整行事曆</span>
+                </button>
+
+                <!-- 通用景觀按鈕 -->
+                <button id="btnLandscapeView" onclick="renderLandscapeView()" class="w-full mt-3 bg-yellow-50 text-yellow-700 hover:bg-yellow-100 font-bold py-3 rounded-lg transition flex justify-center items-center gap-2 hidden">
+                    <i id="lsBtnIcon" class="fa-solid fa-city"></i> <span id="lsBtnText">視察我的大都會</span>
+                </button>
+
+                <!-- 新增：結束考試按鈕 -->
+                <button onclick="finishExam()" class="w-full mt-6 bg-red-50 text-red-600 hover:bg-red-100 font-bold py-3 rounded-lg transition flex justify-center items-center gap-2 border border-red-200 shadow-sm">
+                    <i class="fa-solid fa-flag-checkered"></i> 本次考試已結束 (結算成績)
+                </button>
+            </div>
+        </div>
+
+        <!-- 視圖 4: 完整行事曆 (Calendar View) -->
+        <div id="viewCalendar" class="w-full bg-white rounded-xl shadow-lg p-4 md:p-8 fade-in hidden">
+            <div class="flex justify-between items-center mb-6 border-b pb-2 sticky top-0 bg-white z-10 pt-2">
+                <h2 class="text-xl font-bold text-indigo-700 flex items-center gap-2">
+                    <i id="calHeaderIcon" class="fa-regular fa-calendar-days"></i> <span id="calHeaderText">完整行事曆</span>
+                </h2>
+                <button onclick="renderDashboard()" class="text-gray-500 hover:text-indigo-600 px-3 py-1 rounded transition flex items-center gap-1 bg-gray-100 hover:bg-gray-200">
+                    <i class="fa-solid fa-arrow-left"></i> 返回
+                </button>
+            </div>
+            <div id="calendarContainer" class="space-y-6 max-h-[70vh] overflow-y-auto pr-2 pb-4">
+                <!-- 動態產生的行事曆區塊 -->
+            </div>
+        </div>
+
+        <!-- 視圖 5: 通用景觀視圖 (Landscape View) -->
+        <div id="viewLandscape" class="w-full bg-white rounded-xl shadow-lg p-4 md:p-8 fade-in hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b pb-2 sticky top-0 bg-white z-10 pt-2 gap-3">
+                <h2 class="text-xl font-bold text-indigo-700 flex items-center gap-2">
+                    <i id="lsHeaderIcon" class="fa-solid fa-tree-city"></i> <span id="lsHeaderText">考神大都會景觀</span>
+                </h2>
+                <button onclick="renderDashboard()" class="text-gray-500 hover:text-indigo-600 px-3 py-1 rounded transition flex items-center gap-1 bg-gray-100 hover:bg-gray-200">
+                    <i class="fa-solid fa-arrow-left"></i> 返回
+                </button>
+            </div>
+            
+            <div class="mb-4 bg-blue-50 text-blue-800 text-sm px-4 py-3 rounded-lg flex items-center gap-3">
+                <i class="fa-solid fa-info-circle text-lg"></i>
+                <p id="lsInfoText"><strong>市長守則：</strong> 每將「單日的所有進度」全部完成，這裡就會蓋出一棟全新的建築喔！</p>
+            </div>
+
+            <div class="relative w-full h-[50vh] min-h-[300px] landscape-sky rounded-xl overflow-hidden border-4 border-slate-300 shadow-inner flex flex-col justify-end">
+                <!-- 動態日月裝飾 -->
+                <div class="ls-celestial"></div>
+                <!-- 雲朵裝飾 -->
+                <div class="absolute top-8 left-10 w-16 h-6 bg-white rounded-full opacity-30 mix-blend-overlay"></div>
+                <div class="absolute top-12 left-32 w-20 h-8 bg-white rounded-full opacity-20 mix-blend-overlay"></div>
+                
+                <!-- 景觀物件容器 -->
+                <div id="landscapeContainer" class="w-full px-4 flex flex-wrap items-end content-end gap-1 md:gap-2 z-10 pb-2">
+                    <!-- 動態生成的建築/怪物/精靈 -->
+                </div>
+                <!-- 地面 -->
+                <div class="landscape-ground"></div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <p class="text-slate-600 font-bold"><span id="lsCountLabel">目前完工天數：</span> <span id="landscapeCompletedDays" class="text-2xl text-yellow-600">0</span> 天</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast 通知容器 -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 新增：自訂 Modal 彈窗 (取代原生的 alert 與 confirm) -->
+    <div id="customModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full mx-4 transform transition-all scale-95 opacity-0" id="modalContent">
+            <div class="text-center">
+                <div id="modalIcon" class="text-4xl mb-3"></div>
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-800 mb-2"></h3>
+                <p id="modalMessage" class="text-gray-600 mb-6 whitespace-pre-line text-sm md:text-base"></p>
+            </div>
+            <div id="modalButtons" class="flex gap-3 justify-center">
+                <!-- 動態按鈕 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 核心資料模型 ---
+        let appState = {
+            status: 'setup', 
+            examName: '',
+            examDate: '',
+            theme: 'standard', 
+            subjects: [],
+            schedule: {}, 
+            currentViewDate: '',
+            examHistory: [] // 歷次考試紀錄
+        };
+
+        const STORAGE_KEY = 'exam_countdown_data';
+        let countdownInterval = null; // 新增：用於記錄與清除倒數計時器
+
+        // --- 新增：自訂 Modal 控制邏輯 ---
+        function showModal({ icon, title, message, showCancel = false, confirmText = '確定', cancelText = '取消', onConfirm }) {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            document.getElementById('modalIcon').innerHTML = icon || '<i class="fa-solid fa-circle-exclamation text-yellow-500"></i>';
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            
+            const btnContainer = document.getElementById('modalButtons');
+            btnContainer.innerHTML = '';
+            
+            if (showCancel) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'flex-1 py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg transition';
+                cancelBtn.textContent = cancelText;
+                cancelBtn.onclick = closeModal;
+                btnContainer.appendChild(cancelBtn);
+            }
+            
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = 'flex-1 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition shadow-md';
+            confirmBtn.textContent = confirmText;
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            };
+            btnContainer.appendChild(confirmBtn);
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 200);
+        }
+
+        // --- 初始化與工具函式 ---
+        function init() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('inputExamDate').setAttribute('min', todayStr);
+
+            document.getElementById('inputTheme').addEventListener('change', (e) => applyTheme(e.target.value));
+
+            renderPixelDecorations();
+            
+            // 動態生成 PWA 與宅羊桌面圖示
+            generateAndSetFavicon();
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                appState = JSON.parse(saved);
+                if (!appState.theme) appState.theme = 'standard';
+                if (!appState.examHistory) appState.examHistory = []; // 相容性處理
+                applyTheme(appState.theme);
+
+                if (appState.status === 'running') {
+                    appState.currentViewDate = getLocalTodayStr();
+                    renderDashboard();
+                    checkReminders();
+                } else {
+                    appState.status = 'setup';
+                    renderSetup();
+                }
+            } else {
+                applyTheme('standard');
+                renderSetup();
+            }
+        }
+
+        // --- 主題切換與文案動態替換 ---
+        function applyTheme(theme) {
+            document.body.className = `text-gray-800 antialiased min-h-screen flex flex-col theme-${theme}`;
+            
+            const headerIcon = document.getElementById('headerIcon');
+            const headerTitleText = document.getElementById('headerTitleText');
+            const taskIcon = document.getElementById('taskIcon');
+            const taskTitleText = document.getElementById('taskTitleText');
+            const calBtnIcon = document.getElementById('calBtnIcon');
+            const calBtnText = document.getElementById('calBtnText');
+            const calHeaderIcon = document.getElementById('calHeaderIcon');
+            const calHeaderText = document.getElementById('calHeaderText');
+            
+            const btnLandscapeView = document.getElementById('btnLandscapeView');
+            const lsBtnIcon = document.getElementById('lsBtnIcon');
+            const lsBtnText = document.getElementById('lsBtnText');
+            const lsHeaderIcon = document.getElementById('lsHeaderIcon');
+            const lsHeaderText = document.getElementById('lsHeaderText');
+            const lsInfoText = document.getElementById('lsInfoText');
+            const lsCountLabel = document.getElementById('lsCountLabel');
+
+            if (theme === 'standard') {
+                if(btnLandscapeView) btnLandscapeView.classList.add('hidden');
+                if(headerIcon) headerIcon.className = 'fa-solid fa-graduation-cap';
+                if(headerTitleText) headerTitleText.textContent = '考神同行';
+                if(taskIcon) taskIcon.className = 'fa-solid fa-calendar-check text-indigo-500';
+                if(taskTitleText) taskTitleText.textContent = '今日任務';
+                if(calBtnIcon) calBtnIcon.className = 'fa-regular fa-calendar-days';
+                if(calBtnText) calBtnText.textContent = '查看完整行事曆';
+                if(calHeaderIcon) calHeaderIcon.className = 'fa-regular fa-calendar-days';
+                if(calHeaderText) calHeaderText.textContent = '完整行事曆';
+            } else {
+                if(btnLandscapeView) btnLandscapeView.classList.remove('hidden');
+                
+                if (theme === 'rpg') {
+                    if(headerIcon) headerIcon.className = 'fa-solid fa-khanda';
+                    if(headerTitleText) headerTitleText.textContent = '考神大陸 - 勇者傳說';
+                    if(taskIcon) taskIcon.className = 'fa-solid fa-scroll text-indigo-500';
+                    if(taskTitleText) taskTitleText.textContent = '公會懸賞任務';
+                    if(calBtnIcon) calBtnIcon.className = 'fa-solid fa-map-location-dot';
+                    if(calBtnText) calBtnText.textContent = '展開冒險地圖';
+                    if(calHeaderIcon) calHeaderIcon.className = 'fa-solid fa-map-location-dot';
+                    if(calHeaderText) calHeaderText.textContent = '冒險地圖';
+                    
+                    if(lsBtnIcon) lsBtnIcon.className = 'fa-solid fa-map';
+                    if(lsBtnText) lsBtnText.textContent = '檢視冒險足跡';
+                    if(lsHeaderIcon) lsHeaderIcon.className = 'fa-solid fa-dungeon';
+                    if(lsHeaderText) lsHeaderText.textContent = '勇者討伐地圖';
+                    if(lsInfoText) lsInfoText.innerHTML = '<strong>勇者守則：</strong> 每完成「單日的所有公會懸賞」，這裡就會記錄下你討伐的魔物與紮營的足跡喔！';
+                    if(lsCountLabel) lsCountLabel.textContent = '累積討伐天數：';
+                    
+                } else if (theme === 'elf') {
+                    if(headerIcon) headerIcon.className = 'fa-solid fa-leaf';
+                    if(headerTitleText) headerTitleText.textContent = '考神精靈 - 培育日誌';
+                    if(taskIcon) taskIcon.className = 'fa-solid fa-egg text-indigo-500';
+                    if(taskTitleText) taskTitleText.textContent = '精靈培育計畫';
+                    if(calBtnIcon) calBtnIcon.className = 'fa-solid fa-book-journal-whills';
+                    if(calBtnText) calBtnText.textContent = '查看培育圖鑑';
+                    if(calHeaderIcon) calHeaderIcon.className = 'fa-solid fa-book-journal-whills';
+                    if(calHeaderText) calHeaderText.textContent = '培育圖鑑';
+                    
+                    if(lsBtnIcon) lsBtnIcon.className = 'fa-solid fa-seedling';
+                    if(lsBtnText) lsBtnText.textContent = '巡視精靈花園';
+                    if(lsHeaderIcon) lsHeaderIcon.className = 'fa-brands fa-pagelines';
+                    if(lsHeaderText) lsHeaderText.textContent = '精靈培育花園';
+                    if(lsInfoText) lsInfoText.innerHTML = '<strong>培育守則：</strong> 每完成「單日的培育計畫」，花園裡就會誕生出新的精靈或植物喔！';
+                    if(lsCountLabel) lsCountLabel.textContent = '持續培育天數：';
+                    
+                } else if (theme === 'city') {
+                    if(headerIcon) headerIcon.className = 'fa-solid fa-city';
+                    if(headerTitleText) headerTitleText.textContent = '考神大都會 - 市長藍圖';
+                    if(taskIcon) taskIcon.className = 'fa-solid fa-person-digging text-indigo-500';
+                    if(taskTitleText) taskTitleText.textContent = '今日施工進度';
+                    if(calBtnIcon) calBtnIcon.className = 'fa-solid fa-map';
+                    if(calBtnText) calBtnText.textContent = '查看城市規劃圖';
+                    if(calHeaderIcon) calHeaderIcon.className = 'fa-solid fa-map';
+                    if(calHeaderText) calHeaderText.textContent = '城市規劃圖';
+                    
+                    if(lsBtnIcon) lsBtnIcon.className = 'fa-solid fa-city';
+                    if(lsBtnText) lsBtnText.textContent = '視察我的大都會';
+                    if(lsHeaderIcon) lsHeaderIcon.className = 'fa-solid fa-tree-city';
+                    if(lsHeaderText) lsHeaderText.textContent = '考神大都會景觀';
+                    if(lsInfoText) lsInfoText.innerHTML = '<strong>市長守則：</strong> 每將「單日的所有進度」全部完成，這裡就會蓋出一棟全新的建築喔！';
+                    if(lsCountLabel) lsCountLabel.textContent = '目前完工天數：';
+                }
+            }
+        }
+
+        function getLocalTodayStr() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        function switchView(viewId) {
+            ['viewSetup', 'viewEdit', 'viewDashboard', 'viewCalendar', 'viewLandscape'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(viewId);
+            if(target) target.classList.remove('hidden');
+        }
+
+        // --- 新增：動態生成 PWA Manifest 與 宅羊桌面圖示 ---
+        function generateAndSetFavicon() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const size = 192; 
+            canvas.width = size;
+            canvas.height = size;
+            
+            // 繪製底色背景 (圓角效果由手機系統自動裁切)
+            ctx.fillStyle = '#818cf8'; // Indigo-400
+            ctx.fillRect(0, 0, size, size);
+
+            // 繪製「某宅羊」高解析度像素圖 (12x12)
+            const sheepData = {
+                colors: { 'k': '#1e293b', 'w': '#ffffff', 's': '#ffedd5', 'p': '#f472b6', 'h': '#d97706', 'g': '#e2e8f0', 'n': '#fb923c' },
+                grid: [
+                    "____gggg____",
+                    "__wwwwwwww__",
+                    "_hwwwsswwwh_",
+                    "_hhwsssswhh_",
+                    "__wskksksw__",
+                    "__wssnnssw__",
+                    "__wsppspsw__",
+                    "___wssssw___",
+                    "___wwwwww___",
+                    "__www__www__",
+                    "__ww____ww__",
+                    "__kk____kk__"
+                ]
+            };
+            
+            const cols = 12;
+            const pixelSize = size / cols;
+
+            for (let y = 0; y < cols; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const char = sheepData.grid[y][x];
+                    if (char !== '_' && sheepData.colors[char]) {
+                        ctx.fillStyle = sheepData.colors[char];
+                        // 稍微加大 0.5px 以消除 Canvas 抗鋸齒產生的像素縫隙
+                        ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize + 0.5, pixelSize + 0.5);
+                    }
+                }
+            }
+
+            const dataUrl = canvas.toDataURL('image/png');
+
+            // 1. 設定一般網頁 Favicon
+            let linkIcon = document.createElement('link');
+            linkIcon.rel = 'icon';
+            linkIcon.href = dataUrl;
+            document.head.appendChild(linkIcon);
+
+            // 2. 設定 iOS 桌面圖示 (Apple Touch Icon)
+            let linkApple = document.createElement('link');
+            linkApple.rel = 'apple-touch-icon';
+            linkApple.href = dataUrl;
+            document.head.appendChild(linkApple);
+            
+            // 3. 設定 iOS 狀態列與 PWA meta
+            document.head.insertAdjacentHTML('beforeend', `
+                <meta name="apple-mobile-web-app-capable" content="yes">
+                <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+                <meta name="apple-mobile-web-app-title" content="考神同行">
+                <meta name="theme-color" content="#4f46e5">
+            `);
+
+            // 4. 動態產生 Web App Manifest (支援 Android 桌面與安裝)
+            const manifest = {
+                name: "考神同行",
+                short_name: "考神同行",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#f3f4f6",
+                theme_color: "#4f46e5",
+                icons: [{ src: dataUrl, sizes: "192x192", type: "image/png" }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            let linkManifest = document.createElement('link');
+            linkManifest.rel = 'manifest';
+            linkManifest.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(linkManifest);
+        }
+
+        // --- 全新升級：12x12 高解析度點陣圖庫 ---
+        const pixelArtData = {
+            sword: { colors: { 'k': '#0f172a', 's': '#cbd5e1', 'S': '#94a3b8', 'w': '#78350f', 'g': '#fbbf24' }, grid: ["______k_____", "_____kSk____", "____ksSk____", "___kssSk____", "__kssSk_____", "_kssSk______", "_ksgk___k___", "__kgk__k_k__", "___k_kkw_k__", "____kww_k___", "___kw_wk____", "___kkkk_____"] },
+            potion: { colors: { 'k': '#0f172a', 'c': '#38bdf8', 'r': '#ef4444', 'd': '#b91c1c', 'w': '#ffffff' }, grid: ["____kkkk____", "___kcccck___", "___kcccck___", "___k_ww_k___", "__krrrrrrk__", "_krwrrrrrrk_", "_kwwrrrrrrk_", "krrddrrrrddk", "krrddrrrrddk", "_krrddrrddk_", "__kkkkkkkk__", "____________"] },
+            egg: { colors: { 'k': '#4c1d95', 'w': '#ffffff', 'p': '#f472b6', 'l': '#fbcfe8' }, grid: ["____kkkk____", "___kwwwwk___", "__kwwpwlwk__", "__kwwwwwpk__", "_kwpwwwwwk__", "_kwwwwplwk__", "_kwlwwwwpk__", "_kwwwwwlwk__", "__kwwpwwwk__", "__kwwwwlwk__", "___kwwwwk___", "____kkkk____"] },
+            sprout: { colors: { 'k': '#064e3b', 'g': '#22c55e', 'd': '#166534', 'w': '#78350f' }, grid: ["______k_____", "_____kgk____", "____kgggk___", "___kggggk___", "__kgggggk_k_", "___kggggkgk_", "____kggkgk__", "_____kdkk___", "_____kdk____", "____kkkkk___", "___kw_w_wk__", "___kkkkkkk__"] },
+            building: { colors: { 'k': '#1e293b', 'b': '#64748b', 'd': '#475569', 'c': '#38bdf8', 'y': '#fef08a' }, grid: ["____kkkk____", "___kbbbbk___", "___kbd_bk___", "__kbbbbbbk__", "__kbcyycbk__", "__kbd_d_bk__", "__kbcyycbk__", "__kbd_d_bk__", "__kbcddcbk__", "__kbd_d_bk__", "__kbbbbbbk__", "__kkkkkkkk__"] },
+            crane: { colors: { 'y': '#eab308', 'k': '#1e293b', 'w': '#cbd5e1' }, grid: ["______yyyy__", "______y__k__", "_____yy_kw__", "____y_y_kw__", "___y_yy_k___", "__y_yyy_k___", "_y_yyyy_k___", "yyyyyyy_k___", "kkkkkkkkk___", "____k_k_k___", "____k_k_k___", "____kkkkk___"] },
+            
+            house: { colors: { 'k': '#1e293b', 'r': '#ef4444', 'd': '#b91c1c', 'w': '#f8fafc', 'y': '#fef08a', 'b': '#78350f' }, grid: ["______kk____", "_____krrk___", "____krrrrk__", "___krrrrrrk_", "__kddrddrddk", "_krrrrrrrrrk", "_kkkkkkkkkkk", "__kwwwwwwk__", "__kwwyywwk__", "__kwwbbwwk__", "__kwwbbwwk__", "__kkkkkkkk__"] },
+            tree: { colors: { 'k': '#1e293b', 'g': '#22c55e', 'l': '#4ade80', 'd': '#166534', 'w': '#78350f' }, grid: ["____kkkk____", "___kllllk___", "__kllggllk__", "_klgggggglk_", "_klggddgglk_", "klgddggddglk", "klggggggdglk", "_klgddgglk__", "__kggggdk___", "___kkwwkk___", "___kwwwwk___", "___kkkkkk___"] },
+
+            rpg_1: { colors: {'k': '#0f172a', 'y': '#facc15', 'o': '#f97316', 'r': '#ef4444', 'w': '#78350f'}, grid: ["____________", "_____y______", "____yoy_____", "____oro_____", "___or_ro____", "__or_y_ro___", "__r_yo_or___", "_k_rrrrr_k__", "_kw_kkk_wk__", "__kwww_wwk__", "___kkkkkk___", "____________"] },
+            rpg_2: { colors: {'k': '#0f172a', 'b': '#3b82f6', 'l': '#93c5fd', 'w': '#ffffff'}, grid: ["____________", "____________", "____________", "____kkkk____", "__kkbbbbkk__", "_kbbllbbbbk_", "_kbkwbbkwbk_", "kbbkkbbkkbbk", "kbbbbbbbbbbk", "kbbbbbbbbbbk", "_kkbbbbbbkk_", "___kkkkkk___"] },
+            rpg_3: { colors: {'k': '#0f172a', 'p': '#a855f7', 'd': '#7e22ce', 'r': '#ef4444'}, grid: ["____________", "k__________k", "kk________kk", "kpk______kpk", "kpdk____kdpk", "_kpdk__kdpk_", "_kppkkkkppk_", "__k_krk_k___", "__k_ppp_k___", "__k_k_k_k___", "____________", "____________"] },
+            rpg_4: { colors: {'k': '#0f172a', 'r': '#ef4444', 'd': '#b91c1c', 'y': '#facc15', 'w': '#ffffff'}, grid: ["____________", "_k________k_", "_kw_kkkk_wk_", "__krryyrrk__", "__kryyyyrk__", "_kdrrddrrkk_", "kdrkwrkwrdk_", "_kdrrddrrk__", "__krrrrrrk__", "__kwwwwwwk__", "___kkkkkk___", "____________"] },
+            rpg_5: { colors: {'k': '#0f172a', 'y': '#eab308', 'l': '#fef08a', 'r': '#ef4444', 'b': '#3b82f6'}, grid: ["____________", "_k___k___k__", "_ky__k__yk__", "_kyl_k_lyk__", "_kyy_k_yyk__", "_kyykykyyk__", "_kyyyryyyk__", "kkyyyyyyyykk", "kyybyyyrbyyk", "kyyyyyylyyyk", "kkyyyyyyyykk", "_kkkkkkkkkk_"] },
+
+            elf_1: { colors: {'k': '#4c1d95', 'y': '#fbbf24', 'w': '#fcd34d', 'b': '#78350f'}, grid: ["____________", "____________", "____________", "____________", "__kkkkkkkk__", "_kbbbwbbb_k_", "_kwwbbbwb_k_", "kbbbwbwbbbbk", "_kbbbbbbbbk_", "__kkkkkkkk__", "____________", "____________"] },
+            elf_3: { colors: {'k': '#4c1d95', 'g': '#22c55e', 'l': '#4ade80', 'w': '#ffffff', 'p': '#f472b6'}, grid: ["_____kk_____", "____kllk____", "___klglk____", "__klggk_____", "___kllk_____", "__kwwwwk____", "_kwpwwpwk___", "kwwwkkwwwk__", "kwwwwwwwwk__", "_kwwwwwwk___", "__kwwwwk____", "___kkkk_____"] },
+            elf_4: { colors: {'k': '#4c1d95', 'c': '#67e8f9', 'p': '#f472b6', 'w': '#ffffff', 's': '#fcd34d'}, grid: ["___k____k___", "__kck__kck__", "_kcck__kcck_", "_kcck__kcck_", "__kck__kck__", "___kksskk___", "___kskwsk___", "____kssk____", "___kppppk___", "__kppppppk__", "___k_kk_k___", "___k_k__k___"] },
+            elf_5: { colors: {'k': '#064e3b', 'g': '#4ade80', 'l': '#bbf7d0', 'p': '#f472b6', 'w': '#78350f'}, grid: ["___kkkkkk___", "__kllllllk__", "_klgplglglk_", "kllglgllpllk", "kpglgglglglk", "klglgppglglk", "_kllglgllllk", "__kkkwwkkk__", "___kwwwwk___", "__kwwkkwwk__", "__kwwk_kwwk_", "__kkkk_kkkk_"] },
+
+            city_1: { colors: {'k': '#1e293b', 'b': '#1e40af', 'l': '#bfdbfe', 'w': '#ffffff'}, grid: ["_kkkkkkkkk__", "_kbbbbbbbk__", "_kbbwbwbbkk_", "_kbwbbbbbk_k", "_kbbbwbbbk_k", "_kbwbwbbbk_k", "_kbbbbbbbk_k", "_kbwwwwwbk_k", "_kbbbbbbbk_k", "_kkkkkkkkk_k", "__kkkkkkkkk_", "____________"] },
+            city_3: { colors: {'k': '#1e293b', 'y': '#facc15', 'o': '#f97316'}, grid: ["__kkkkkkkk__", "__kooooook__", "__kokkokok__", "__kooooook__", "__kokkokok__", "_kkoyookokk_", "_kyooooyyok_", "_kyyoyyyyyk_", "_kyooooyyok_", "_kyyoyyyyyk_", "_kyooooyyok_", "_kkkkkkkkkk_"] },
+            city_5: { colors: {'k': '#1e293b', 'b': '#3b82f6', 'd': '#1e3a8a', 'y': '#fef08a', 'c': '#67e8f9'}, grid: ["_k_k_k______", "kb_b_bk__k__", "kbybybk_kdk_", "kbbbbbk_kdk_", "kbybybk_kck_", "kbbbbbk_kck_", "kbybybk_kck_", "kbbbbbkkkdkk", "kbbybybbkdck", "kbbbbbbbkdck", "kbbbbbbbkddk", "kkkkkkkkkkkk"] }
+        };
+
+        // --- 修正：補回主題里程碑設定 (解決 ReferenceError) ---
+        const themeStages = {
+            rpg: [
+                { type: 'rpg_1', label: '踏上旅途' },
+                { type: 'rpg_2', label: '討伐史萊姆' },
+                { type: 'rpg_3', label: '蝙蝠洞穴' },
+                { type: 'rpg_4', label: '深淵巨龍' },
+                { type: 'rpg_5', label: '勇者加冕' }
+            ],
+            elf: [
+                { type: 'elf_1', label: '溫暖靈巢' },
+                { type: 'egg',   label: '神秘精靈蛋' },
+                { type: 'elf_3', label: '幼年孵化' },
+                { type: 'elf_4', label: '花翼妖精' },
+                { type: 'elf_5', label: '生命之樹' }
+            ],
+            city: [
+                { type: 'city_1', label: '藍圖規劃' },
+                { type: 'crane',  label: '重機進駐' },
+                { type: 'city_3', label: '鋼骨架構' },
+                { type: 'building', label: '商辦大樓' },
+                { type: 'city_5', label: '繁華都會' }
+            ]
+        };
+
+        function createPixelSVG(type) {
+            const data = pixelArtData[type];
+            let sizeY = data.grid.length;
+            let sizeX = data.grid[0].length;
+            let rects = '';
+            for (let y = 0; y < sizeY; y++) {
+                for (let x = 0; x < sizeX; x++) {
+                    let char = data.grid[y][x];
+                    if (char !== '_' && data.colors[char]) {
+                        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${data.colors[char]}" />`;
+                    }
+                }
+            }
+            return `<svg viewBox="0 0 ${sizeX} ${sizeY}" class="w-full h-full" style="image-rendering: pixelated; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));">${rects}</svg>`;
+        }
+
+        function renderPixelDecorations() {
+            const container = document.getElementById('pixelDecorations');
+            container.innerHTML = '';
+            
+            const decos = [
+                { theme: 'deco-rpg', type: 'sword', classes: 'top-[15%] left-[5%] w-24 h-24 md:w-40 md:h-40 rotate-[-15deg] delay-1' },
+                { theme: 'deco-rpg', type: 'potion', classes: 'bottom-[20%] right-[5%] w-20 h-20 md:w-32 md:h-32 rotate-[15deg] delay-2' },
+                { theme: 'deco-rpg', type: 'sword', classes: 'top-[60%] left-[10%] w-16 h-16 md:w-24 md:h-24 rotate-[45deg] delay-3' },
+                { theme: 'deco-rpg', type: 'potion', classes: 'top-[10%] right-[10%] w-12 h-12 md:w-20 md:h-20 rotate-[-25deg] delay-4' },
+                
+                { theme: 'deco-elf', type: 'egg', classes: 'top-[20%] right-[5%] w-20 h-20 md:w-36 md:h-36 rotate-[15deg] delay-1' },
+                { theme: 'deco-elf', type: 'sprout', classes: 'bottom-[15%] left-[5%] w-24 h-24 md:w-40 md:h-40 rotate-[-10deg] delay-2' },
+                { theme: 'deco-elf', type: 'egg', classes: 'top-[65%] right-[12%] w-16 h-16 md:w-24 md:h-24 rotate-[-20deg] delay-3' },
+                { theme: 'deco-elf', type: 'sprout', classes: 'top-[10%] left-[10%] w-12 h-12 md:w-20 md:h-20 rotate-[30deg] delay-4' },
+
+                { theme: 'deco-city', type: 'crane', classes: 'top-[15%] left-[5%] w-24 h-24 md:w-40 md:h-40 rotate-[-5deg] delay-1' },
+                { theme: 'deco-city', type: 'building', classes: 'bottom-[20%] right-[5%] w-20 h-20 md:w-36 md:h-36 rotate-[5deg] delay-2' },
+                { theme: 'deco-city', type: 'crane', classes: 'top-[65%] right-[10%] w-16 h-16 md:w-24 md:h-24 rotate-[10deg] delay-3' },
+                { theme: 'deco-city', type: 'building', classes: 'top-[10%] left-[12%] w-16 h-16 md:w-24 md:h-24 rotate-[-10deg] delay-4' }
+            ];
+
+            decos.forEach(d => {
+                const el = document.createElement('div');
+                el.className = `deco-item ${d.theme} ${d.classes}`;
+                el.innerHTML = createPixelSVG(d.type);
+                container.appendChild(el);
+            });
+        }
+
+        function renderSetup() {
+            switchView('viewSetup');
+
+            if (appState.theme) {
+                document.getElementById('inputTheme').value = appState.theme;
+            }
+
+            const container = document.getElementById('subjectsContainer');
+            if (appState.subjects.length === 0 && container.children.length === 0) {
+                const defaultSubjects = ['國語', '英文', '數學', '自然', '社會'];
+                defaultSubjects.forEach(sub => addSubjectRow(sub));
+            }
+
+            // 渲染歷史紀錄
+            renderHistory();
+        }
+
+        function addSubjectRow(defaultName) {
+            const nameVal = typeof defaultName === 'string' ? defaultName : '';
+            const container = document.getElementById('subjectsContainer');
+            const rowId = generateId();
+            const rowHtml = `
+                <div class="subject-row flex flex-col md:flex-row gap-3 items-end bg-gray-50 p-3 rounded-lg border border-gray-100 relative group" id="row-${rowId}">
+                    <div class="w-full md:w-2/5">
+                        <label class="block text-xs text-gray-500 mb-1">科目名稱</label>
+                        <input type="text" placeholder="例如：國文" value="${nameVal}" class="sub-name w-full border border-gray-300 rounded px-3 py-1.5 focus:ring-1 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="w-full md:w-2/5 flex gap-2">
+                        <div class="w-2/3">
+                            <label class="block text-xs text-gray-500 mb-1">總範圍數量</label>
+                            <input type="number" min="1" placeholder="例如：10" class="sub-scope w-full border border-gray-300 rounded px-3 py-1.5 focus:ring-1 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div class="w-1/3">
+                            <label class="block text-xs text-gray-500 mb-1">單位</label>
+                            <input type="text" value="章" class="sub-unit w-full border border-gray-300 rounded px-3 py-1.5 focus:ring-1 focus:ring-indigo-500 outline-none text-center">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/5 flex justify-end">
+                        <button onclick="removeSubjectRow('${rowId}')" class="text-red-400 hover:text-red-600 p-2 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', rowHtml);
+        }
+
+        function removeSubjectRow(rowId) {
+            const row = document.getElementById(`row-${rowId}`);
+            if (row) row.remove();
+        }
+
+        function calculateDaysBetween(startDateStr, endDateStr) {
+            const start = new Date(startDateStr);
+            const end = new Date(endDateStr);
+            start.setHours(0,0,0,0);
+            end.setHours(0,0,0,0);
+            return Math.floor((end - start) / (1000 * 60 * 60 * 24));
+        }
+
+        function generateSchedule() {
+            const nameInput = document.getElementById('inputExamName').value.trim();
+            const dateInput = document.getElementById('inputExamDate').value;
+            const themeInput = document.getElementById('inputTheme').value;
+            const reviewDaysInput = parseInt(document.getElementById('inputReviewDays').value) || 0;
+            const maxSubPerDay = parseInt(document.getElementById('inputMaxSub').value) || 2;
+            
+            // 修正：將所有 alert 改為呼叫自訂 Modal
+            if (!nameInput || !dateInput) {
+                showModal({ title: '提醒', message: '請填寫考試名稱與日期！' });
+                return;
+            }
+
+            const todayStr = getLocalTodayStr();
+            const totalDays = calculateDaysBetween(todayStr, dateInput);
+            
+            if (totalDays <= 0) {
+                showModal({ title: '提醒', message: '考試日期不能在過去或今天！' });
+                return;
+            }
+
+            if (reviewDaysInput >= totalDays && totalDays > 1) {
+                showModal({ title: '提醒', message: '總複習天數不能大於或等於距離考試的總天數！\n請調整日期或減少總複習天數。' });
+                return;
+            }
+
+            const studyDays = Math.max(1, totalDays - reviewDaysInput); 
+            const actualReviewDays = Math.max(0, totalDays - studyDays);
+
+            const rows = document.querySelectorAll('.subject-row');
+            let subjects = [];
+            let isValid = true;
+            rows.forEach(row => {
+                const name = row.querySelector('.sub-name').value.trim();
+                const scope = parseInt(row.querySelector('.sub-scope').value);
+                const unit = row.querySelector('.sub-unit').value.trim();
+                if (name && scope > 0) {
+                    subjects.push({ id: generateId(), name, scope, unit });
+                } else if (name || scope) {
+                    isValid = false;
+                }
+            });
+
+            if (!isValid || subjects.length === 0) {
+                showModal({ title: '提醒', message: '請完整填寫有效科目的名稱與大於0的範圍數量！' });
+                return;
+            }
+
+            appState.examName = nameInput;
+            appState.examDate = dateInput;
+            appState.theme = themeInput;
+            appState.subjects = subjects;
+            appState.schedule = {};
+
+            applyTheme(themeInput);
+
+            const startDate = new Date(todayStr);
+            let tempSchedule = {};
+            let dates = [];
+            
+            for (let i = 0; i < totalDays; i++) {
+                let d = new Date(startDate);
+                d.setDate(d.getDate() + i);
+                const dateString = d.toISOString().split('T')[0];
+                dates.push(dateString);
+                tempSchedule[dateString] = [];
+            }
+
+            let totalSlots = studyDays * maxSubPerDay;
+            let totalScope = subjects.reduce((sum, s) => sum + s.scope, 0);
+            
+            let subSlots = {};
+            subjects.forEach(s => subSlots[s.id] = 0);
+            
+            for(let i = 0; i < totalSlots; i++) {
+                let bestSub = null;
+                let maxScore = -Infinity;
+                subjects.forEach(s => {
+                    let ideal = (s.scope / totalScope) * totalSlots; 
+                    let current = subSlots[s.id];
+                    let score = ideal - current; 
+                    if (score > maxScore) {
+                        maxScore = score;
+                        bestSub = s;
+                    }
+                });
+                if(bestSub) subSlots[bestSub.id]++;
+            }
+
+            let subChunks = {};
+            subjects.forEach(s => {
+                let M = s.scope; 
+                let N = subSlots[s.id]; 
+                subChunks[s.id] = [];
+                
+                if (N === 0) return; 
+                
+                if (N <= M) {
+                    for (let i = 0; i < N; i++) {
+                        let start = Math.floor((i * M) / N) + 1;
+                        let end = Math.floor(((i + 1) * M) / N);
+                        if (start > end) end = start; 
+                        
+                        if (start === end) {
+                            subChunks[s.id].push(`第 ${start} ${s.unit}`);
+                        } else {
+                            subChunks[s.id].push(`第 ${start}-${end} ${s.unit}`);
+                        }
+                    }
+                } else {
+                    for (let i = 1; i <= M; i++) {
+                        subChunks[s.id].push(`第 ${i} ${s.unit}`);
+                    }
+                    
+                    let slotsLeft = N - M;
+                    let currentK = M - 1; 
+                    if (currentK < 1) currentK = 1; 
+                    
+                    while (slotsLeft > 0) {
+                        let actualSlots = Math.min(currentK, slotsLeft);
+                        
+                        for (let i = 0; i < actualSlots; i++) {
+                            let start = Math.floor((i * M) / actualSlots) + 1;
+                            let end = Math.floor(((i + 1) * M) / actualSlots);
+                            if (start > end) end = start;
+                            
+                            let text = '';
+                            if (start === 1 && end === M && M > 1) {
+                                text = `全面總回顧 (第 1-${M} ${s.unit})`;
+                            } else if (start === end) {
+                                text = `再次加強 (第 ${start} ${s.unit})`;
+                            } else {
+                                text = `綜合複習 (第 ${start}-${end} ${s.unit})`;
+                            }
+                            subChunks[s.id].push(text);
+                        }
+                        
+                        slotsLeft -= actualSlots;
+                        
+                        if (currentK > 1) {
+                            currentK--; 
+                        }
+                    }
+                }
+            });
+
+            for (let d = 0; d < studyDays; d++) {
+                let dateStr = dates[d];
+                let remainingDays = studyDays - d;
+                
+                for (let k = 0; k < maxSubPerDay; k++) {
+                    let bestSub = null;
+                    let maxScore = -Infinity;
+                    
+                    subjects.forEach(s => {
+                        let chunksLeft = subChunks[s.id] ? subChunks[s.id].length : 0;
+                        if (chunksLeft > 0) {
+                            let alreadyPickedCount = tempSchedule[dateStr].filter(t => t.subjectId === s.id).length;
+                            let penalty = alreadyPickedCount * 1000; 
+                            
+                            let score = (chunksLeft / remainingDays) - penalty;
+                            if (score > maxScore) {
+                                maxScore = score;
+                                bestSub = s;
+                            }
+                        }
+                    });
+                    
+                    if (bestSub) {
+                        let taskText = subChunks[bestSub.id].shift();
+                        tempSchedule[dateStr].push({
+                            id: generateId(),
+                            subjectId: bestSub.id,
+                            subjectName: bestSub.name,
+                            task: taskText,
+                            completed: false
+                        });
+                    }
+                }
+            }
+
+            if (actualReviewDays > 0) {
+                let revSubIdx = 0;
+                for (let i = studyDays; i < totalDays; i++) {
+                    let dateStr = dates[i];
+                    for (let k = 0; k < maxSubPerDay; k++) {
+                        if (subjects.length === 0) break;
+                        let s = subjects[revSubIdx % subjects.length];
+                        tempSchedule[dateStr].push({
+                            id: generateId(),
+                            subjectId: s.id,
+                            subjectName: s.name,
+                            task: "總複習 (重點掃描 / 寫題目)",
+                            completed: false
+                        });
+                        revSubIdx++;
+                        if (k + 1 >= subjects.length) break; 
+                    }
+                }
+            }
+
+            appState.schedule = tempSchedule;
+            renderEdit();
+        }
+
+        function renderEdit() {
+            switchView('viewEdit');
+            const container = document.getElementById('scheduleEditContainer');
+            container.innerHTML = '';
+
+            Object.keys(appState.schedule).sort().forEach(dateStr => {
+                const tasks = appState.schedule[dateStr];
+                if (tasks.length === 0) return;
+
+                const dayBlock = document.createElement('div');
+                dayBlock.className = 'bg-gray-50 p-4 rounded-lg border border-gray-200';
+                
+                let html = `<h4 class="font-bold text-gray-700 mb-2">${dateStr}</h4><div class="space-y-2">`;
+                
+                tasks.forEach((t, idx) => {
+                    html += `
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-indigo-600 w-16 truncate" title="${t.subjectName}">${t.subjectName}</span>
+                            <input type="text" data-date="${dateStr}" data-task-idx="${idx}" value="${t.task}" class="task-edit-input flex-grow border border-gray-300 rounded px-2 py-1 text-sm focus:ring-1 focus:ring-indigo-500 outline-none">
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+                dayBlock.innerHTML = html;
+                container.appendChild(dayBlock);
+            });
+        }
+
+        function backToSetup() {
+            switchView('viewSetup');
+        }
+
+        function startCountdown() {
+            const inputs = document.querySelectorAll('.task-edit-input');
+            inputs.forEach(input => {
+                const date = input.getAttribute('data-date');
+                const idx = input.getAttribute('data-task-idx');
+                appState.schedule[date][idx].task = input.value.trim();
+            });
+
+            appState.status = 'running';
+            appState.currentViewDate = getLocalTodayStr();
+            saveData();
+            renderDashboard();
+            checkReminders();
+        }
+
+        // --- 修正：重構結算機制，解決 Modal 動畫衝突 ---
+        function finishExam() {
+            showModal({
+                icon: '<i class="fa-solid fa-flag-checkered text-red-500"></i>',
+                title: '結束本次考試',
+                message: '確定要結束本次考試並結算成績嗎？\n結算後將保存紀錄並回到主畫面。',
+                showCancel: true,
+                confirmText: '結算成績',
+                onConfirm: executeFinishExam
+            });
+        }
+
+        function executeFinishExam() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+            Object.values(appState.schedule).forEach(dayTasks => {
+                dayTasks.forEach(t => {
+                    totalTasks++;
+                    if (t.completed) completedTasks++;
+                });
+            });
+
+            // 計算分數 (0-100)
+            const finalScore = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+
+            // 加入歷史紀錄
+            const historyItem = {
+                id: generateId(),
+                examName: appState.examName,
+                examDate: appState.examDate,
+                theme: appState.theme,
+                score: finalScore,
+                completedDate: getLocalTodayStr()
+            };
+            
+            if (!appState.examHistory) appState.examHistory = [];
+            appState.examHistory.push(historyItem);
+            
+            // 修正：延遲 250 毫秒，等待前一個 Modal 確實關閉後再彈出，避免被隱藏
+            setTimeout(() => {
+                showModal({
+                    icon: '🎉',
+                    title: `恭喜完成【${appState.examName}】！`,
+                    message: `系統根據您的任務完成率與積極度，\n給予您的綜合準備評分為：\n\n💯 ${finalScore} 分！\n\n繼續保持，迎接下一次的挑戰吧！`,
+                    confirmText: '回到主畫面',
+                    onConfirm: () => {
+                        // 保留歷史並重置當前狀態
+                        const history = appState.examHistory;
+                        appState = {
+                            status: 'setup', 
+                            examName: '',
+                            examDate: '',
+                            theme: 'standard', 
+                            subjects: [],
+                            schedule: {}, 
+                            currentViewDate: '',
+                            examHistory: history
+                        };
+                        
+                        saveData();
+                        
+                        // 軟重置狀態
+                        document.getElementById('inputExamName').value = '';
+                        document.getElementById('inputExamDate').value = '';
+                        document.getElementById('subjectsContainer').innerHTML = '';
+
+                        // 切回初始畫面與標準主題
+                        applyTheme('standard');
+                        renderSetup();
+                    }
+                });
+            }, 250);
+        }
+
+        // --- 新增：渲染歷史紀錄區塊 ---
+        function renderHistory() {
+            const historySec = document.getElementById('historySection');
+            const historyCon = document.getElementById('historyContainer');
+            
+            if (!appState.examHistory || appState.examHistory.length === 0) {
+                historySec.classList.add('hidden');
+                return;
+            }
+            
+            historySec.classList.remove('hidden');
+            historyCon.innerHTML = '';
+            
+            // 依結算日期反向排序 (最新的在最上面)
+            const sortedHistory = [...appState.examHistory].sort((a, b) => b.completedDate.localeCompare(a.completedDate));
+            
+            sortedHistory.forEach(item => {
+                // 根據分數決定顏色
+                let scoreColor = 'text-green-600';
+                if (item.score < 60) scoreColor = 'text-red-500';
+                else if (item.score < 80) scoreColor = 'text-yellow-500';
+
+                // 根據主題決定圖示
+                let themeIcon = '<i class="fa-solid fa-graduation-cap text-gray-400"></i>';
+                if (item.theme === 'rpg') themeIcon = '<i class="fa-solid fa-khanda text-orange-500"></i>';
+                else if (item.theme === 'elf') themeIcon = '<i class="fa-solid fa-leaf text-pink-500"></i>';
+                else if (item.theme === 'city') themeIcon = '<i class="fa-solid fa-city text-blue-500"></i>';
+
+                const html = `
+                    <div class="bg-gray-50 p-3 md:p-4 rounded-lg border border-gray-200 flex justify-between items-center transition hover:shadow-md">
+                        <div class="flex items-center gap-3">
+                            <div class="text-xl md:text-2xl w-8 text-center flex-shrink-0">${themeIcon}</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm md:text-base">${item.examName}</h4>
+                                <p class="text-[10px] md:text-xs text-gray-500">考試日：${item.examDate} | 結算：${item.completedDate}</p>
+                            </div>
+                        </div>
+                        <div class="text-right flex flex-col justify-center flex-shrink-0">
+                            <div>
+                                <span class="text-2xl md:text-3xl font-black ${scoreColor} leading-none">${item.score}</span>
+                                <span class="text-xs text-gray-500 font-bold">分</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                historyCon.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderDashboard() {
+            switchView('viewDashboard');
+            
+            document.getElementById('dashExamName').textContent = appState.examName;
+            document.getElementById('dashExamDate').textContent = appState.examDate;
+
+            updateCountdown();
+            renderDailyTasks();
+            renderStats();
+            
+            // 確保計時器不會重複堆疊
+            if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(updateCountdown, 1000 * 60 * 60); 
+        }
+
+        function updateCountdown() {
+            const todayStr = getLocalTodayStr();
+            const daysLeft = calculateDaysBetween(todayStr, appState.examDate);
+            
+            const countEl = document.getElementById('dashCountdownDays');
+            const motiEl = document.getElementById('dashMotivation');
+            
+            if (daysLeft > 0) {
+                countEl.textContent = daysLeft;
+                if (appState.theme === 'rpg') {
+                    motiEl.textContent = daysLeft <= 7 ? "魔王城就在眼前，拔出聖劍吧！🗡️" : "勇者啊，繼續穩穩累積經驗值吧！🛡️";
+                } else if (appState.theme === 'elf') {
+                    motiEl.textContent = daysLeft <= 7 ? "精靈即將誕生，最後用心呵護！🌟" : "一點一滴灌溉，精靈正在長大喔！🌱";
+                } else if (appState.theme === 'city') {
+                    motiEl.textContent = daysLeft <= 7 ? "摩天大樓進入最後封頂階段！🏗️" : "地基打得穩，城市才能高聳入雲！🚧";
+                } else {
+                    motiEl.textContent = daysLeft <= 7 ? "最後衝刺，堅持到底！🔥" : "穩定腳步，一天天累積！💪";
+                }
+            } else if (daysLeft === 0) {
+                countEl.textContent = "今";
+                if (appState.theme === 'rpg') motiEl.textContent = "終局之戰！發揮你全部的實力吧！👑";
+                else if (appState.theme === 'elf') motiEl.textContent = "傳說級精靈誕生啦！你做得太棒了！🎉";
+                else if (appState.theme === 'city') motiEl.textContent = "宏偉的大都會正式落成！市長辛苦了！🎆";
+                else motiEl.textContent = "就是今天！深呼吸，你準備好了！🎉";
+            } else {
+                countEl.textContent = "0";
+                motiEl.textContent = "考試已經結束囉！辛苦了！🌟";
+            }
+        }
+
+        function changeDay(delta) {
+            let d = new Date(appState.currentViewDate);
+            d.setDate(d.getDate() + delta);
+            appState.currentViewDate = d.toISOString().split('T')[0];
+            renderDailyTasks();
+        }
+
+        function renderDailyTasks() {
+            const dateStr = appState.currentViewDate;
+            const todayStr = getLocalTodayStr();
+            
+            let dateText = dateStr;
+            if (dateStr === todayStr) dateText = "今天";
+            else {
+                const diff = calculateDaysBetween(todayStr, dateStr);
+                if (diff === 1) dateText = "明天";
+                else if (diff === -1) dateText = "昨天";
+            }
+            
+            document.getElementById('todayDateText').textContent = dateText;
+
+            const tasks = appState.schedule[dateStr] || [];
+            const container = document.getElementById('dailyTasksContainer');
+            const noTaskMsg = document.getElementById('noTaskMessage');
+
+            container.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                container.classList.add('hidden');
+                noTaskMsg.classList.remove('hidden');
+            } else {
+                container.classList.remove('hidden');
+                noTaskMsg.classList.add('hidden');
+                
+                tasks.forEach(t => {
+                    const id = `task-${t.id}`;
+                    const checkedStr = t.completed ? 'checked' : '';
+                    const textLineThrough = t.completed ? 'line-through text-gray-400' : 'text-gray-700';
+                    
+                    const html = `
+                        <label class="flex items-center p-3 bg-gray-50 border ${t.completed ? 'border-green-200 bg-green-50' : 'border-gray-200 hover:bg-gray-100'} rounded-lg cursor-pointer transition">
+                            <div class="relative flex items-center">
+                                <input type="checkbox" ${checkedStr} onchange="toggleTask('${dateStr}', '${t.id}', this.checked)" class="checkbox-custom opacity-0 absolute h-0 w-0">
+                                <div class="w-6 h-6 border-2 border-gray-300 rounded flex justify-center items-center transition bg-white">
+                                    <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-grow flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                                <span class="font-bold text-indigo-600 w-16 text-sm shrink-0">${t.subjectName}</span>
+                                <span class="font-medium text-sm md:text-base ${textLineThrough} transition-all" id="text-${t.id}">${t.task}</span>
+                            </div>
+                        </label>
+                    `;
+                    container.insertAdjacentHTML('beforeend', html);
+                });
+            }
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-white border-l-4 border-green-500 shadow-lg rounded px-4 py-3 flex items-center gap-3 toast-enter max-w-sm pointer-events-auto';
+            toast.innerHTML = `
+                <i class="fa-solid fa-circle-check text-green-500 text-xl"></i>
+                <span class="text-gray-800 font-medium">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-leave');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000); 
+        }
+
+        const encouragingMessages = {
+            standard: {
+                future: ["太神啦！進度超前部署！🚀", "未來的任務也被你秒殺了！🌟", "照這速度，考試絕對沒問題！🔥", "超前進度，給未來的自己減輕負擔！😎"],
+                today: ["今日進度順利達成！給自己一個讚！👍", "按部就班，你做得超級好！✨", "今天的你也辛苦了，真棒！💖", "穩紮穩打，離目標又更近一步囉！🎯"],
+                past: ["補上進度了！慢慢走也會到的，辛苦囉！🐢💖", "過去的缺漏補齊啦，心裡踏實多了吧！💪", "願意回頭補齊進度，這種毅力最棒了！🌻", "補好補滿！不留遺憾，繼續加油！🌈"]
+            },
+            rpg: {
+                future: ["勇者！你竟然討伐了未來的魔物！🗡️", "等級突破！進度大幅超前！🔥", "史詩級的推進速度，無人能擋！🏆", "預先清空了魔物巢穴！太強了！⚡"],
+                today: ["順利完成公會委託！獲得大量經驗值！✨", "怪物的血量見底了，做得好！🛡️", "今日討伐成功，勇者請回城休息吧！🍺", "技能熟練度提升！穩紮穩打！🎯"],
+                past: ["成功擊退潛伏的魔物！補上進度了！⚔️", "就算魔物大軍壓境，勇者依然凱旋歸來！💪", "過去的懸賞任務已清空，公會發出讚嘆！🏅", "不留後患的勇者，繼續向前進發吧！🏰"]
+            },
+            elf: {
+                future: ["哇！未來的精靈蛋提前孵化了！🥚✨", "不可思議的魔力！進度大超前！🌟", "精靈們都在為你歡呼呢！🧚‍♀️", "魔法能量滿溢！提前完成了培育！🪄"],
+                today: ["精靈獲得了充足的養分！🌱", "今天的培育非常完美，精靈很開心！🌸", "又收集到一隻可愛的知識小精靈！🐾", "愛心值增加！精靈茁壯中！💖"],
+                past: ["迷路的精靈平安回家了！💖", "溫柔地補齊了養分，沒有精靈被遺漏！🌿", "過去的遺漏都補上了，充滿愛心！🎀", "知識森林因為你的努力變得更茂盛了！🌳"]
+            },
+            city: {
+                future: ["超前部署！未來的建材都準備好了！🏗️", "工程進度大超前！市長效率太驚人了！🚀", "提早完成規劃，城市發展不可限量！🏙️", "未來的建設清單也搞定了！完美！👷‍♂️"],
+                today: ["今日工程順利完工！城市更加繁榮了！🌇", "磚塊+1！地基越來越穩固了！🧱", "施工進度達標，工人們都在為你喝采！👷‍♀️", "城市藍圖又拼上了一塊重要的拼圖！🗺️"],
+                past: ["修補了過去的坑洞，地基更加穩固了！🚧", "延誤的工程順利趕上啦！危機解除！🔧", "巡視完畢！把落後的進度都補齊了！💪", "這座城市不會留下任何未完工的角落！🏢"]
+            }
+        };
+
+        function toggleTask(dateStr, taskId, isCompleted) {
+            const taskIndex = appState.schedule[dateStr].findIndex(t => t.id === taskId);
+            if (taskIndex > -1) {
+                appState.schedule[dateStr][taskIndex].completed = isCompleted;
+                saveData();
+                
+                if (isCompleted) {
+                    const todayStr = getLocalTodayStr();
+                    let msgType = 'today';
+                    if (dateStr > todayStr) msgType = 'future';
+                    else if (dateStr < todayStr) msgType = 'past';
+                    
+                    const themeObj = encouragingMessages[appState.theme] || encouragingMessages.standard;
+                    const msgs = themeObj[msgType];
+                    const randomMsg = msgs[Math.floor(Math.random() * msgs.length)];
+                    showToast(randomMsg);
+                }
+
+                if (!document.getElementById('viewDashboard').classList.contains('hidden')) {
+                    renderDailyTasks();
+                } else if (!document.getElementById('viewCalendar').classList.contains('hidden')) {
+                    renderCalendar();
+                } else if (!document.getElementById('viewLandscape').classList.contains('hidden')) {
+                    renderLandscapeView();
+                }
+                
+                renderStats(); 
+                checkReminders(); 
+            }
+        }
+
+        function getSeededRandom(seed) {
+            const x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function renderLandscapeView() {
+            switchView('viewLandscape');
+            
+            let completedDaysCount = 0;
+            Object.keys(appState.schedule).forEach(dateStr => {
+                const tasks = appState.schedule[dateStr];
+                if (tasks.length > 0 && tasks.every(t => t.completed)) {
+                    completedDaysCount++;
+                }
+            });
+
+            document.getElementById('landscapeCompletedDays').textContent = completedDaysCount;
+
+            const container = document.getElementById('landscapeContainer');
+            container.innerHTML = '';
+
+            if (completedDaysCount === 0) {
+                let emptyIcon = 'fa-solid fa-person-digging';
+                let emptyTitle = '這片土地還空空如也呢！';
+                let emptySub = '趕快去完成某一天的「所有進度」，蓋出你的第一棟建築吧！';
+
+                if (appState.theme === 'rpg') {
+                    emptyIcon = 'fa-solid fa-campground';
+                    emptyTitle = '冒險地圖還是一片迷霧...';
+                    emptySub = '出發去完成某一天的「所有懸賞」，留下你的討伐足跡吧！';
+                } else if (appState.theme === 'elf') {
+                    emptyIcon = 'fa-solid fa-seedling';
+                    emptyTitle = '花園裡還在沉睡中...';
+                    emptySub = '趕快去完成某一天的「培育計畫」，孵化你的第一隻精靈吧！';
+                }
+
+                container.innerHTML = `
+                    <div class="w-full text-center pb-10 text-slate-500 flex flex-col items-center">
+                        <i class="${emptyIcon} text-4xl mb-3 text-slate-400 opacity-80"></i>
+                        <p class="font-bold text-slate-600">${emptyTitle}</p>
+                        <p class="text-sm mt-1 opacity-80">${emptySub}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let itemPool = [];
+            let isGapItem = null; 
+
+            if (appState.theme === 'city') {
+                itemPool = ['building', 'house', 'city_1', 'city_3', 'city_5'];
+                isGapItem = (i) => (i % 4 === 3) ? 'tree' : null; 
+            } else if (appState.theme === 'rpg') {
+                itemPool = ['rpg_2', 'rpg_3', 'rpg_4', 'rpg_1']; 
+                isGapItem = (i) => (i % 3 === 2) ? 'sword' : null; 
+            } else if (appState.theme === 'elf') {
+                itemPool = ['egg', 'elf_3', 'elf_4', 'elf_1']; 
+                isGapItem = (i) => (i % 4 === 3) ? 'sprout' : (i % 5 === 4 ? 'elf_5' : null); 
+            }
+            
+            for (let i = 0; i < completedDaysCount; i++) {
+                let gapType = isGapItem(i);
+                
+                let randType = getSeededRandom(i * 10 + 1);
+                let randSize = getSeededRandom(i * 10 + 2);
+                
+                let type = gapType ? gapType : itemPool[Math.floor(randType * itemPool.length)];
+                
+                let sizeClass = gapType ? 'w-10 h-10 md:w-12 md:h-12' : (randSize > 0.5 ? 'w-16 h-16 md:w-20 md:h-20' : 'w-12 h-12 md:w-16 md:h-16');
+                
+                let delay = i * 0.1; 
+                if (delay > 2) delay = 0; 
+
+                const el = document.createElement('div');
+                el.className = `pop-up ${sizeClass} -mb-1 flex-shrink-0 relative z-[${i}]`;
+                el.style.animationDelay = `${delay}s`;
+                el.innerHTML = createPixelSVG(type);
+                
+                container.appendChild(el);
+            }
+        }
+
+        function renderCalendar() {
+            switchView('viewCalendar');
+            const container = document.getElementById('calendarContainer');
+            container.innerHTML = '';
+
+            const todayStr = getLocalTodayStr();
+
+            Object.keys(appState.schedule).sort().forEach(dateStr => {
+                const tasks = appState.schedule[dateStr];
+                if (tasks.length === 0) return;
+
+                let dateBadgeBg = 'bg-gray-200 text-gray-700';
+                let dateLabel = dateStr;
+                if (dateStr === todayStr) {
+                    dateBadgeBg = 'bg-indigo-500 text-white shadow-sm';
+                    dateLabel = `${dateStr} (今天)`;
+                } else if (dateStr < todayStr) {
+                    dateBadgeBg = 'bg-gray-100 text-gray-400';
+                }
+
+                const dayBlock = document.createElement('div');
+                dayBlock.className = `p-4 rounded-lg border ${dateStr === todayStr ? 'border-indigo-300 shadow-sm bg-white' : 'border-gray-200 bg-gray-50'}`;
+                
+                let html = `<div class="mb-3 inline-block px-3 py-1 rounded-full text-sm font-bold ${dateBadgeBg}">${dateLabel}</div><div class="space-y-2">`;
+                
+                tasks.forEach(t => {
+                    const checkedStr = t.completed ? 'checked' : '';
+                    const textLineThrough = t.completed ? 'line-through text-gray-400' : 'text-gray-700';
+                    const iconDisplay = t.completed ? 'block' : 'hidden';
+                    const bgClass = t.completed ? 'bg-green-500 border-green-500' : 'bg-white';
+                    
+                    html += `
+                        <label class="flex items-center p-2 rounded hover:bg-gray-100 cursor-pointer transition border border-transparent">
+                            <div class="relative flex items-center">
+                                <input type="checkbox" ${checkedStr} onchange="toggleTask('${dateStr}', '${t.id}', this.checked)" class="checkbox-custom opacity-0 absolute h-0 w-0">
+                                <div class="w-5 h-5 border-2 border-gray-300 rounded flex justify-center items-center transition ${bgClass}">
+                                    <svg class="w-3 h-3 text-white ${iconDisplay} pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                            </div>
+                            <div class="ml-3 flex-grow flex items-center gap-2">
+                                <span class="font-bold text-indigo-600 text-sm shrink-0 w-12 truncate">${t.subjectName}</span>
+                                <span class="text-sm md:text-base ${textLineThrough} transition-all">${t.task}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+                
+                html += `</div>`;
+                dayBlock.innerHTML = html;
+                container.appendChild(dayBlock);
+            });
+        }
+
+        function renderStats() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+            let subStats = {};
+
+            appState.subjects.forEach(s => {
+                subStats[s.id] = { name: s.name, total: 0, completed: 0 };
+            });
+
+            Object.values(appState.schedule).forEach(dayTasks => {
+                dayTasks.forEach(t => {
+                    totalTasks++;
+                    if (subStats[t.subjectId]) {
+                        subStats[t.subjectId].total++;
+                        if (t.completed) {
+                            completedTasks++;
+                            subStats[t.subjectId].completed++;
+                        }
+                    }
+                });
+            });
+
+            const overallProgress = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+            document.getElementById('progressBar').style.width = `${overallProgress}%`;
+
+            renderThematicProgress(overallProgress);
+
+            const container = document.getElementById('statsContainer');
+            container.innerHTML = '';
+            
+            Object.values(subStats).forEach(stat => {
+                if (stat.total === 0) return;
+                const percent = Math.round((stat.completed / stat.total) * 100);
+                const html = `
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-bold text-gray-700">${stat.name}</span>
+                            <span class="text-gray-500">${stat.completed} / ${stat.total}</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full ${percent === 100 ? 'bg-green-500' : 'bg-indigo-400'}" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderThematicProgress(progressPercent) {
+            const container = document.getElementById('thematicProgressContainer');
+            if (appState.theme === 'standard') {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            const stages = themeStages[appState.theme];
+            const thresholds = [0, 25, 50, 75, 100];
+
+            let html = `
+                <h3 class="text-sm font-bold text-gray-500 mb-4 text-center">🏆 階段里程碑</h3>
+                <div class="w-full max-w-lg mx-auto flex justify-between items-center relative px-2 md:px-6 z-0">
+                    <div class="absolute left-[10%] top-6 w-[80%] h-1 bg-gray-200 -z-10 rounded"></div>
+                    <div class="absolute left-[10%] top-6 h-1 bg-indigo-500 -z-10 rounded transition-all duration-1000" style="width: ${progressPercent * 0.8}%"></div>
+            `;
+
+            stages.forEach((stage, index) => {
+                const isReached = progressPercent >= thresholds[index];
+                const isCurrent = progressPercent >= thresholds[index] && (index === 4 || progressPercent < thresholds[index+1]);
+                
+                const grayscaleClass = isReached ? '' : 'grayscale opacity-40';
+                const bounceClass = isCurrent ? 'animate-bounce drop-shadow-md' : '';
+                const borderClass = isReached ? 'border-indigo-400 bg-indigo-50' : 'border-gray-200 bg-gray-50';
+                
+                html += `
+                    <div class="flex flex-col items-center relative w-12 md:w-16">
+                        <div class="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 ${borderClass} flex justify-center items-center p-2 transition-all duration-500 bg-white ${grayscaleClass} ${bounceClass}">
+                            ${createPixelSVG(stage.type)}
+                        </div>
+                        <span class="text-[10px] md:text-xs font-bold ${isReached ? 'text-indigo-600' : 'text-gray-400'} mt-2 text-center leading-tight whitespace-nowrap absolute -bottom-6">${stage.label}</span>
+                    </div>
+                `;
+            });
+            
+            html += `</div><div class="h-6"></div>`; 
+            container.innerHTML = html;
+        }
+
+        function checkReminders() {
+            const todayStr = getLocalTodayStr();
+            let hasOverdue = false;
+            let overdueCount = 0;
+
+            Object.keys(appState.schedule).forEach(dateStr => {
+                if (dateStr < todayStr) {
+                    const tasks = appState.schedule[dateStr];
+                    const uncompleted = tasks.filter(t => !t.completed).length;
+                    if (uncompleted > 0) {
+                        hasOverdue = true;
+                        overdueCount += uncompleted;
+                    }
+                }
+            });
+
+            const alertEl = document.getElementById('reminderAlert');
+            const textEl = document.getElementById('reminderText');
+
+            if (hasOverdue) {
+                alertEl.classList.remove('hidden');
+                if (appState.theme === 'rpg') {
+                    textEl.innerHTML = `勇者大人，您的任務列表裡還有 <strong>${overdueCount}</strong> 個魔物尚未討伐！整備好裝備後，隨時出發吧！🛡️`;
+                } else if (appState.theme === 'elf') {
+                    textEl.innerHTML = `精靈守護者，森林裡還有 <strong>${overdueCount}</strong> 隻精靈等待您的照顧喔！有空記得去看看牠們～🌿`;
+                } else if (appState.theme === 'city') {
+                    textEl.innerHTML = `市長大人，城市裡還有 <strong>${overdueCount}</strong> 項工程進度落後喔！請盡快調派人力前往支援！🚧`;
+                } else {
+                    textEl.innerHTML = `親愛的，過去有 <strong>${overdueCount}</strong> 項任務還在等你喔！慢慢來，別給自己太大壓力，找時間補上就好～🌻`;
+                }
+            } else {
+                alertEl.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
