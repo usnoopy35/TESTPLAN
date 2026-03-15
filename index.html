@@ -604,7 +604,7 @@
             if(target) target.classList.remove('hidden');
         }
 
-        // --- 新增：動態生成 PWA Manifest 與 宅羊桌面圖示 ---
+        // --- 修正：動態生成 PWA Manifest 與 可愛 Emoji 桌面圖示 ---
         function generateAndSetFavicon() {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -616,38 +616,12 @@
             ctx.fillStyle = '#818cf8'; // Indigo-400
             ctx.fillRect(0, 0, size, size);
 
-            // 繪製「某宅羊」高解析度像素圖 (12x12)
-            const sheepData = {
-                colors: { 'k': '#1e293b', 'w': '#ffffff', 's': '#ffedd5', 'p': '#f472b6', 'h': '#d97706', 'g': '#e2e8f0', 'n': '#fb923c' },
-                grid: [
-                    "____gggg____",
-                    "__wwwwwwww__",
-                    "_hwwwsswwwh_",
-                    "_hhwsssswhh_",
-                    "__wskksksw__",
-                    "__wssnnssw__",
-                    "__wsppspsw__",
-                    "___wssssw___",
-                    "___wwwwww___",
-                    "__www__www__",
-                    "__ww____ww__",
-                    "__kk____kk__"
-                ]
-            };
-            
-            const cols = 12;
-            const pixelSize = size / cols;
-
-            for (let y = 0; y < cols; y++) {
-                for (let x = 0; x < cols; x++) {
-                    const char = sheepData.grid[y][x];
-                    if (char !== '_' && sheepData.colors[char]) {
-                        ctx.fillStyle = sheepData.colors[char];
-                        // 稍微加大 0.5px 以消除 Canvas 抗鋸齒產生的像素縫隙
-                        ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize + 0.5, pixelSize + 0.5);
-                    }
-                }
-            }
+            // 繪製可愛 Emoji (取代原本的點陣圖)
+            ctx.font = '110px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            // 垂直置中微調 (+10 通常能讓 emoji 看起來更置中)
+            ctx.fillText('🐏', size / 2, size / 2 + 10);
 
             const dataUrl = canvas.toDataURL('image/png');
 
